@@ -1,0 +1,106 @@
+{
+  "project_name": "NXR Studio",
+  "theme": "dark",
+  "typography": {
+    "headings": "Montserrat",
+    "body": "Poppins",
+    "notes": "Titles must be bold, modern, and quite large (fluid typography text-5xl to text-7xl for hero). Body text must be clear, readable, and limited in width (max-w-prose). Use tight letter spacing (tracking-tight or tracking-tighter) for headings."
+  },
+  "colors": {
+    "background": "#050505",
+    "secondary_black": "#0D0D0F",
+    "dark_gray": "#171A20",
+    "light_gray": "#8B8895",
+    "white": "#FFFFFF",
+    "primary_blue": "#2563FF",
+    "secondary_blue": "#1D4ED8",
+    "notes": "STRICT RULE: Electric blue (#2563FF) must ONLY be used to attract attention to important elements (buttons, active links, numbers, icons, graphic details, and specific words like 'client' or 'utile'). Do NOT use large blue backgrounds. The overall vibe must remain deep black and premium."
+  },
+  "layouts": {
+    "general": "Single long landing page. Premium, minimalist, futuristic but professional. High-end digital agency aesthetic. Lots of whitespace (use py-24 or py-32 for sections), elegant animations, no useless elements.",
+    "header": {
+      "behavior": "Fixed elegant header. Becomes more compact on scroll.",
+      "left": "Logo: 'NXR' in modern geometric letters, 'X' in electric blue. 'STUDIO' below NXR with significant spacing.",
+      "nav": "Accueil, Services, Réalisations, À propos, Contact",
+      "right": "'Demander un devis ->' electric blue button with subtle glow on hover.",
+      "mobile": "Hamburger menu opening a fullscreen or side nav.",
+      "style": "MUST use Crystal Glass effect (backdrop-blur-xl bg-[#050505]/80) with a subtle bottom border (border-white/10)."
+    },
+    "hero": {
+      "left_col": "Badge '✦ AGENCE WEB', large kinetic title 'Des sites qui donnent envie de devenir client.' ('client' or 'devenir client' in electric blue). Subtitle paragraph. Two buttons: 'Demander un devis ->' (primary) and 'Voir nos réalisations' (secondary/outline).",
+      "right_col": "Large realistic HTML/CSS mockup of a website on a laptop + mobile phone overlapping. Use the provided L'Atelier Automobile image inside the screens. Add a subtle electric blue glow behind the devices.",
+      "animation": "Signature on-load moment: Masked line-by-line title reveal. Subtle parallax/3D floating effect for the mockups."
+    },
+    "stats_band": "Horizontal scrolling or neatly grid-aligned band. Text: '100% Design responsive', '5+ Services proposés', '24/7 Votre site accessible', 'Sur mesure Chaque projet'. Present as service characteristics, minimalist typography.",
+    "services": "Section title. 5 cards grid (bento-style or balanced masonry). Cards have #0D0D0F or #171A20 background, subtle border-white/5, minimalist lucide-react blue icon. Hover: slight rise (-translate-y-2) and subtle electric blue box-shadow glow.",
+    "why_us": {
+      "title": "'Votre site ne doit pas seulement être beau. Il doit être utile.' ('Il doit être utile.' in blue)",
+      "content": "3 numbered advantages (01 Première impression, 02 Image professionnelle, 03 Conversion).",
+      "background": "Large abstract graphic shape in the background with a subtle black/blue gradient. Keep it very dark and moody."
+    },
+    "portfolio": {
+      "title": "'Des concepts pensés pour chaque activité.'",
+      "content": "3 demo projects explicitly labeled 'PROJET DÉMO'. 1) L'Atelier Automobile (garage), 2) Maison Élégance (beauty institute), 3) Le Comptoir (restaurant).",
+      "style": "Each project needs a beautiful HTML/CSS site mockup (laptop or tablet frame), tags (Secteur, Type de site), and a 'Voir le projet ->' button."
+    },
+    "process": {
+      "title": "'Simple. Rapide. Transparent.'",
+      "content": "4 steps: 01 Échange, 02 Conception, 03 Développement, 04 Mise en ligne.",
+      "layout": "Horizontal timeline with connecting lines on desktop, vertical on mobile. Use blue numbers."
+    },
+    "pricing": {
+      "title": "'Des offres simples et transparentes.'",
+      "plans": "3 tiers: STARTER 299€, BUSINESS 499€ (with 'LE PLUS CHOISI' badge and highlighted borders), SUR MESURE 'Sur devis'.",
+      "style": "Cards should be clean, not overly promotional. Focus on transparency."
+    },
+    "faq": "Accordion list (5 questions) using shadcn/ui. Clean bottom borders for each item, plus icon that rotates to minus.",
+    "contact": {
+      "title": "'Votre prochain site commence ici.'",
+      "form": "Fields: Nom, Prénom, Entreprise, Email, Téléphone, Type d'activité, Type de projet, Budget approximatif, Message.",
+      "button": "'Envoyer ma demande ->'",
+      "note": "Small text below button: 'Réponse rapide'."
+    },
+    "footer": "Very dark (#050505), NXR Studio logo with tagline 'Web • Design • Performance', nav links, social placeholders (Instagram, TikTok, LinkedIn), copyright 2026, legal links."
+  },
+  "visual_enhancers": {
+    "borders": "Use border-white/5 or border-white/10 for subtle separation.",
+    "shadows": "Primary buttons: shadow-[0_0_15px_rgba(37,99,255,0.4)]. Hover: shadow-[0_0_25px_rgba(37,99,255,0.6)].",
+    "mockups": "Construct using pure HTML/CSS. Example laptop: outer div with rounded-xl border-4 border-gray-800 bg-black, inner div for screen. Use object-cover images inside."
+  },
+  "motion": {
+    "scrolling": "Implement Lenis for smooth momentum scrolling. It is MANDATORY for the premium feel.",
+    "reveals": "Use framer-motion for scroll-triggered reveals (y: 30, opacity: 0 -> y: 0, opacity: 1, staggerChildren).",
+    "marquee": "Include one slow editorial marquee (e.g., above the footer or separating sections) with text like 'WEB • DESIGN • PERFORMANCE'. Use react-fast-marquee."
+  },
+  "images": {
+    "hero_and_auto": {
+      "url": "https://images.unsplash.com/photo-1645400379459-f6fd3d963fd4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTF8MHwxfHNlYXJjaHwyfHxsdXh1cnklMjBzcG9ydHMlMjBjYXIlMjBkYXJrfGVufDB8fHx8MTc4NzAwMDQ1Nnww&ixlib=rb-4.1.0&q=85",
+      "description": "Black luxury sports car. Use inside the hero laptop/mobile mockup and the portfolio 'L'Atelier Automobile'."
+    },
+    "beauty": {
+      "url": "https://images.pexels.com/photos/7750108/pexels-photo-7750108.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Elegant beauty salon. Use inside the portfolio 'Maison Élégance' mockup."
+    },
+    "restaurant": {
+      "url": "https://images.unsplash.com/photo-1643101570532-88c8ecc07c1f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHxmaW5lJTIwZGluaW5nJTIwcmVzdGF1cmFudCUyMGRhcmt8ZW58MHx8fHwxNzg3MTY5OTIwfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Fine dining restaurant. Use inside the portfolio 'Le Comptoir' mockup."
+    }
+  },
+  "libraries_to_install": [
+    "lucide-react",
+    "framer-motion",
+    "@studio-freight/lenis",
+    "react-fast-marquee"
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "You MUST NOT use a completely transparent background for the header. Use `backdrop-blur-xl bg-[#050505]/80`.",
+    "Use geometric, clean, modern UI patterns. Avoid generic Bootstrap-like columns.",
+    "Do NOT use standard HTML form elements directly without styling. Use heavily customized Shadcn UI forms or custom Tailwind inputs with dark backgrounds and blue focus rings.",
+    "All interactive elements MUST have a `data-testid` attribute using kebab-case (e.g., `data-testid=\"hero-cta-button\"`).",
+    "DO NOT use emojis. Only use high-quality SVGs or lucide-react icons.",
+    "Never make full-screen blue gradients. Blue is for accents, glows, and text highlights only.",
+    "Do not use `text-align: center` on the global App container.",
+    "Add generous spacing (`py-24`, `py-32`) between sections to breathe.",
+    "For the custom NXR Studio logo, build it with text elements using the specified fonts and an electric blue 'X'. Do not use an image for the logo."
+  ]
+}
