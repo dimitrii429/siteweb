@@ -1,10 +1,9 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 import { MOCKUPS } from "../../config";
 
-const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
-const PROJECTS = [
+export const PROJECTS = [
   {
     name: "L'Atelier Automobile",
     tagline: "Site premium pour un garage automobile.",
@@ -77,14 +76,14 @@ export const Portfolio = () => (
                     <div className="text-sm text-white mt-1">{p.type}</div>
                   </div>
                 </div>
-                <button
+                <Link
+                  to="/contact"
                   data-testid={`project-cta-${i}`}
-                  onClick={() => scrollTo("contact")}
                   className="mt-8 inline-flex items-center gap-2 text-white font-medium group/btn"
                 >
-                  Voir le projet
+                  Un projet similaire ?
                   <ArrowRight size={17} className="text-[#2563FF] transition-transform duration-300 group-hover/btn:translate-x-1" />
-                </button>
+                </Link>
               </div>
             </div>
           </StaggerItem>

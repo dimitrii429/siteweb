@@ -1,7 +1,6 @@
 import { Check, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
-
-const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 const PLANS = [
   {
@@ -67,9 +66,9 @@ export const Pricing = () => (
                   </li>
                 ))}
               </ul>
-              <button
+              <Link
+                to="/contact"
                 data-testid={`pricing-cta-${i}`}
-                onClick={() => scrollTo("contact")}
                 className={`mt-8 w-full inline-flex items-center justify-center gap-2 font-medium px-6 py-3.5 rounded-full transition-all duration-300 ${
                   p.featured
                     ? "bg-[#2563FF] hover:bg-[#1D4ED8] text-white glow-blue glow-blue-hover"
@@ -77,7 +76,7 @@ export const Pricing = () => (
                 }`}
               >
                 {p.cta} <ArrowRight size={16} />
-              </button>
+              </Link>
             </div>
           </StaggerItem>
         ))}

@@ -1,7 +1,7 @@
 import { PenTool, Smartphone, Gauge, Search, LifeBuoy } from "lucide-react";
 import { Reveal, Stagger, StaggerItem } from "./Reveal";
 
-const SERVICES = [
+export const SERVICES = [
   { icon: PenTool, title: "Design sur mesure", desc: "Un design unique adapté à votre image et à votre activité." },
   { icon: Smartphone, title: "Responsive", desc: "Une expérience parfaitement adaptée aux ordinateurs, tablettes et smartphones." },
   { icon: Gauge, title: "Performance", desc: "Des pages rapides et optimisées pour offrir une excellente expérience utilisateur." },

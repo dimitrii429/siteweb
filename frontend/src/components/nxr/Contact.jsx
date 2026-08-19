@@ -1,8 +1,9 @@
 import { useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import { ArrowRight, Zap, Loader2 } from "lucide-react";
+import { ArrowRight, Zap, Loader2, Mail, Phone } from "lucide-react";
 import { Reveal } from "./Reveal";
+import { CONTACT } from "../../config";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -69,14 +70,40 @@ export const Contact = () => {
           <p className="mt-5 text-[#8B8895] max-w-md leading-relaxed">
             Vous avez un projet ou simplement besoin d'améliorer votre présence en ligne ? Parlons-en.
           </p>
-          <div className="mt-10 flex items-start gap-4 border border-white/10 bg-[#0D0D0F] rounded-2xl p-6 max-w-md">
-            <div className="w-10 h-10 rounded-xl bg-[#2563FF]/10 border border-[#2563FF]/20 flex items-center justify-center shrink-0">
-              <Zap size={18} className="text-[#2563FF]" />
+          <div className="mt-10 space-y-4 max-w-md">
+            <div className="flex items-start gap-4 border border-white/10 bg-[#0D0D0F] rounded-2xl p-6">
+              <div className="w-10 h-10 rounded-xl bg-[#2563FF]/10 border border-[#2563FF]/20 flex items-center justify-center shrink-0">
+                <Zap size={18} className="text-[#2563FF]" />
+              </div>
+              <div>
+                <div className="font-display font-bold text-white">Réponse rapide</div>
+                <p className="text-sm text-[#8B8895] mt-1">NXR Studio vous répond dans les meilleurs délais.</p>
+              </div>
             </div>
-            <div>
-              <div className="font-display font-bold text-white">Réponse rapide</div>
-              <p className="text-sm text-[#8B8895] mt-1">NXR Studio vous répond dans les meilleurs délais.</p>
-            </div>
+            {CONTACT.email && (
+              <a href={`mailto:${CONTACT.email}`} data-testid="contact-info-email"
+                className="flex items-center gap-4 border border-white/10 bg-[#0D0D0F] rounded-2xl p-5 hover:border-[#2563FF]/40 transition-colors group">
+                <div className="w-10 h-10 rounded-xl bg-[#2563FF]/10 border border-[#2563FF]/20 flex items-center justify-center shrink-0">
+                  <Mail size={17} className="text-[#2563FF]" />
+                </div>
+                <div>
+                  <div className="text-xs tracking-[0.15em] text-[#8B8895]">EMAIL</div>
+                  <div className="text-sm text-white mt-0.5 group-hover:text-[#2563FF] transition-colors">{CONTACT.email}</div>
+                </div>
+              </a>
+            )}
+            {CONTACT.telephone && (
+              <a href={`tel:${CONTACT.telephone.replace(/\s/g, "")}`} data-testid="contact-info-phone"
+                className="flex items-center gap-4 border border-white/10 bg-[#0D0D0F] rounded-2xl p-5 hover:border-[#2563FF]/40 transition-colors group">
+                <div className="w-10 h-10 rounded-xl bg-[#2563FF]/10 border border-[#2563FF]/20 flex items-center justify-center shrink-0">
+                  <Phone size={17} className="text-[#2563FF]" />
+                </div>
+                <div>
+                  <div className="text-xs tracking-[0.15em] text-[#8B8895]">TÉLÉPHONE</div>
+                  <div className="text-sm text-white mt-0.5 group-hover:text-[#2563FF] transition-colors">{CONTACT.telephone}</div>
+                </div>
+              </a>
+            )}
           </div>
         </Reveal>
 

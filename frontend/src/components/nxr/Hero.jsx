@@ -1,9 +1,8 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { MOCKUPS } from "../../config";
-
-const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 const line = {
   hidden: { y: "110%" },
@@ -73,20 +72,20 @@ export const Hero = () => {
             transition={{ delay: 0.7, duration: 0.6 }}
             className="mt-9 flex flex-col sm:flex-row gap-4"
           >
-            <button
+            <Link
+              to="/contact"
               data-testid="hero-cta-devis"
-              onClick={() => scrollTo("contact")}
               className="inline-flex items-center justify-center gap-2 bg-[#2563FF] hover:bg-[#1D4ED8] text-white font-medium px-7 py-3.5 rounded-full transition-all duration-300 glow-blue glow-blue-hover"
             >
               Demander un devis <ArrowRight size={18} />
-            </button>
-            <button
+            </Link>
+            <Link
+              to="/realisations"
               data-testid="hero-cta-realisations"
-              onClick={() => scrollTo("realisations")}
               className="inline-flex items-center justify-center gap-2 border border-white/15 hover:border-white/40 hover:bg-white/5 text-white font-medium px-7 py-3.5 rounded-full transition-all duration-300"
             >
               Voir nos réalisations
-            </button>
+            </Link>
           </motion.div>
         </div>
 

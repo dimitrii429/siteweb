@@ -1,0 +1,43 @@
+{
+  "summary": "Full re-test of the multi-page NXR Studio site (iteration 2). Backend: rewrote the suite as /app/backend/tests/backend_test.py (18 pytest cases) covering root, auth login/me/logout, bcrypt hash format, httpOnly+Secure cookie, brute-force lockout (5 fails => 429), CORS credentials, GET/PATCH /api/quote auth guards, PATCH 404, quote validation (422), anti-spam honeypot, elapsed<3, and rate limit (4th POST => 429). 18/18 pass. Frontend (Playwright, desktop 1920 + mobile 390): header nav to all 5 pages with scroll-to-top and blue (#2563FF) active underline, header CTA and /services pricing CTAs -> /contact, condensed home sections + 'more' links, footer real email/phone (mailto:/tel:) and legal pages with working 'Retour au site', contact form real submission => 200 + 'Demande envoyee !' toast + form reset, admin login (invalid + valid), NOUVEAU badge, 'Marquer comme traite' -> TRAITE persisted after Actualiser and after full reload, revert works, counter updates, logout. Mobile menu opens/navigates/closes, no horizontal overflow on / or /contact. No console/page errors except the expected 401 from the intentional wrong-password test.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/quote (email notification)", "issue": "Resend/Emergent email integration returned HTTP 429 'email rate limit exceeded' for later submissions (incl. a real visitor submission at 20:56). The quote is still stored but send_email() only logs the error - the owner silently gets no notification. Consider retry/queue or an admin-visible 'email non envoye' flag. (Quota was partly consumed by this test run: ~10 test submissions.)"},
+      {"endpoint": "CORS", "issue": "CORS_ORIGINS=\"*\" in backend/.env while allow_credentials=True. Starlette masks it for same-origin usage and the tests pass, but per the auth playbook explicit origins should be listed."},
+      {"endpoint": "Anti-spam", "issue": "elapsed is client-supplied and optional (None bypasses the >=3s check) - a bot omitting 'elapsed' passes the time gate. Only the honeypot + IP rate limit remain."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "App.js routes", "issue": "No catch-all route: unknown URLs (e.g. /route-inexistante) render a completely blank page (body text length 0) instead of a 404 page.", "selector": "n/a", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin quote card", "issues": ["'Remettre en nouveau' button label is low-contrast grey on near-black background"]},
+      {"screen": "Footer", "issues": ["Social icons (Instagram/TikTok/LinkedIn) are very dark grey on #050505 - barely visible, low contrast"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/backend_test.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Add a catch-all 404 route in App.js (currently blank page for unknown paths)",
+    "Handle email-send failures (429 rate limit) - retry/queue or surface status in admin so quotes are not silently un-notified",
+    "Set explicit CORS_ORIGINS instead of \"*\" since credentials are allowed",
+    "Optional hardening: treat missing 'elapsed' as spam (server-side timestamp/token) instead of skipping the time check",
+    "Improve contrast of admin 'Remettre en nouveau' label and footer social icons"
+  ],
+  "critical_code_review_comments": [
+    "server.py create_quote: elapsed is trusted client input and Optional; `input.elapsed is not None and input.elapsed < 3` lets a bot bypass the delay by omitting the field",
+    "send_email() swallows failures (returns None) - POST /api/quote always returns 200 even when the owner notification failed; no retry and no visibility in /admin",
+    "CORS_ORIGINS='*' combined with allow_credentials=True is a misconfiguration per the auth playbook",
+    "Old test file /app/backend/tests/test_quote_api.py called GET /api/quote unauthenticated and was obsolete after the auth change - replaced by backend_test.py"
+  ],
+  "updated_files": ["/app/backend/tests/backend_test.py", "/app/backend/tests/test_quote_api.py (deleted, superseded)"],
+  "success_rate": {"backend": "100% (18/18)", "frontend": "~97% (all tested flows pass; only missing 404 route + 2 contrast nits)"},
+  "seed_data_creation": "Created and deleted TEST_ quote requests (TEST_valid, TEST_rate*, TEST_QA from the UI form). quote_rate and login_attempts collections cleaned. One genuine visitor quote (dimitri.marie) left untouched.",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "admin@nxrstudio.fr / NXR-Studio-2026! (works, from /app/memory/test_credentials.md; note the file still says OWNER_EMAIL is delivered@resend.dev whereas backend/.env now uses mxr.info033@gmail.com)",
+  "context_for_next_testing_agent": "backend_test.py is the single suite; run with pytest.ini defaults (-n 2 --dist loadscope). Do NOT clear db.quote_rate in a module teardown - with 2 xdist workers it wiped the rate-limit counters mid-test and made test_rate_limit_429 flaky (fixed by removing it from cleanup). Each stored quote triggers a real email to mxr.info033@gmail.com and the integration is currently rate limited (429) - keep real submissions minimal. Contact form must be submitted >3s after mount. Frontend nav/admin/mobile flows all verified passing.",
+  "rca_of_the_issue": "Two initial failures were test-side, not app defects: (1) the CORS assertion was hitting the Cloudflare edge which answers OPTIONS itself with ACAO:* - switched to a simple GET with Origin, which shows the app's access-control-allow-credentials: true; (2) test_rate_limit_429 intermittently saw 4x200 because the module-scoped autouse cleanup on the other xdist worker deleted db.quote_rate while the rate-limit test was posting - removed quote_rate from the shared teardown, suite now 18/18 green."
+}

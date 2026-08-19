@@ -29,21 +29,21 @@ French agency — dark theme, electric blue accents, elegant motion, no fake soc
 - Editable contact/social variables in `/app/frontend/src/config.js`.
 - SEO: title, meta description, OG tags, favicon, alt tags.
 
-## Implemented (2026-06)
-- Full single-page site with all 14+ sections, AI-generated demo mockups.
-- Lenis smooth scroll + framer-motion reveals + hero parallax + marquee.
-- Working quote form -> `POST /api/quote` (DB + email to OWNER_EMAIL).
-- Mobile fullscreen nav, shrinking header, responsive layout.
-- Logo: text logo confirmed by user (image PNG declined).
-- React Router: `/`, `/politique-confidentialite`, `/mentions-legales`, `/admin`.
-- Legal pages: cookies/privacy policy (full content, no cookie banner needed) +
-  mentions légales template with [À COMPLÉTER] placeholders (user has no SIRET yet).
-- Admin space `/admin`: JWT login (creds in test_credentials.md), lists all quote
-  requests, logout, refresh. `GET /api/quote` now protected.
-- Anti-spam on quote form: honeypot field `website`, min fill time 3s (silent
-  success), rate limit 3/10min/IP (429), brute force lockout on admin login.
+## Implemented (2026-06) — v2 multi-pages
+- Multi-page structure: `/` (condensed home: hero, stats, services/portfolio/about
+  previews with "En savoir plus" links), `/services` (services+process+pricing+FAQ),
+  `/realisations`, `/a-propos`, `/contact` (form+FAQ), plus legal pages, `/admin`, 404.
+- Real coordinates active: email mxr.info033@gmail.com + phone 07 88 69 89 12 in
+  config.js, shown in footer and contact page. Socials still empty.
+- OWNER_EMAIL notifications now go to mxr.info033@gmail.com.
+- Admin: "Marquer comme traité" toggle (PATCH /api/quote/{id}), NOUVEAU/TRAITÉ badges,
+  new-count, email-failure warning badge (email_envoye flag stored per quote).
+- Anti-spam hardened: missing `elapsed` now treated as spam; honeypot; 3/10min/IP.
+- CORS: credentials disabled when CORS_ORIGINS='*' (same-origin app, Bearer auth).
+- Testing: iteration_2 — backend 18/18 pytest, frontend all flows pass.
 
 ## Backlog / remaining
-- P1: Owner to fill real coordinates in config.js + real OWNER_EMAIL (user did not
-  provide them yet — variables stay empty).
+- P2: Socials (Instagram/TikTok/LinkedIn) still empty in config.js.
 - P2: Fill [À COMPLÉTER] placeholders in Mentions légales once business registered.
+- Note: Emergent email integration hit a 429 rate limit during heavy testing; quotes
+  are always stored, admin shows a warning if the email failed.

@@ -4,8 +4,8 @@
 // ============================================================================
 
 export const CONTACT = {
-  email: "",        // ex: "contact@nxrstudio.fr"
-  telephone: "",    // ex: "+33 6 00 00 00 00"
+  email: "mxr.info033@gmail.com",
+  telephone: "07 88 69 89 12",
   ville: "",        // ex: "Paris, France"
 };
 

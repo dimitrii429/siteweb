@@ -1,16 +1,14 @@
-import { Instagram, Linkedin } from "lucide-react";
+import { Instagram, Linkedin, Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
-import { SOCIALS } from "../../config";
-
-const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+import { SOCIALS, CONTACT } from "../../config";
 
 const NAV = [
-  { label: "Accueil", id: "accueil" },
-  { label: "Services", id: "services" },
-  { label: "Réalisations", id: "realisations" },
-  { label: "À propos", id: "apropos" },
-  { label: "Contact", id: "contact" },
+  { label: "Accueil", to: "/" },
+  { label: "Services", to: "/services" },
+  { label: "Réalisations", to: "/realisations" },
+  { label: "À propos", to: "/a-propos" },
+  { label: "Contact", to: "/contact" },
 ];
 
 const TikTokIcon = (props) => (
@@ -29,8 +27,10 @@ const Social = ({ href, label, children, testid }) => {
       rel="noopener noreferrer"
       aria-label={label}
       data-testid={testid}
-      className={`w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-[#8B8895] transition-all duration-300 ${
-        disabled ? "opacity-40 cursor-default" : "hover:text-white hover:border-[#2563FF]/50 hover:bg-[#2563FF]/10"
+      className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300 ${
+        disabled
+          ? "border-white/15 text-white/50 cursor-default"
+          : "border-white/20 text-white/70 hover:text-white hover:border-[#2563FF]/50 hover:bg-[#2563FF]/10"
       }`}
     >
       {children}
@@ -45,6 +45,20 @@ export const Footer = () => (
         <div>
           <Logo size="text-2xl" />
           <p className="mt-5 text-sm text-[#8B8895] tracking-wide">Web • Design • Performance</p>
+          <div className="mt-6 space-y-3">
+            {CONTACT.email && (
+              <a href={`mailto:${CONTACT.email}`} data-testid="footer-email"
+                className="flex items-center gap-3 text-sm text-[#8B8895] hover:text-[#2563FF] transition-colors">
+                <Mail size={15} className="text-[#2563FF]" /> {CONTACT.email}
+              </a>
+            )}
+            {CONTACT.telephone && (
+              <a href={`tel:${CONTACT.telephone.replace(/\s/g, "")}`} data-testid="footer-phone"
+                className="flex items-center gap-3 text-sm text-[#8B8895] hover:text-[#2563FF] transition-colors">
+                <Phone size={15} className="text-[#2563FF]" /> {CONTACT.telephone}
+              </a>
+            )}
+          </div>
           <div className="mt-6 flex gap-3">
             <Social href={SOCIALS.instagram} label="Instagram" testid="social-instagram"><Instagram size={19} /></Social>
             <Social href={SOCIALS.tiktok} label="TikTok" testid="social-tiktok"><TikTokIcon /></Social>
@@ -56,14 +70,14 @@ export const Footer = () => (
           <div className="text-xs tracking-[0.25em] text-white/80 mb-5">NAVIGATION</div>
           <ul className="space-y-3">
             {NAV.map((n) => (
-              <li key={n.id}>
-                <button
-                  onClick={() => scrollTo(n.id)}
-                  data-testid={`footer-nav-${n.id}`}
+              <li key={n.to}>
+                <Link
+                  to={n.to}
+                  data-testid={`footer-nav-${n.to.replace("/", "") || "accueil"}`}
                   className="text-sm text-[#8B8895] hover:text-[#2563FF] transition-colors"
                 >
                   {n.label}
-                </button>
+                </Link>
               </li>
             ))}
           </ul>

@@ -171,6 +171,12 @@ class QuoteRequest(QuoteFields):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    traite: bool = False
+    email_envoye: bool = True
+
+
+class QuoteStatusUpdate(BaseModel):
+    traite: bool
 
 
 class LoginInput(BaseModel):
@@ -323,7 +329,7 @@ def _quote_email_html(q: QuoteRequest) -> str:
 async def create_quote(input: QuoteRequestCreate, request: Request):
     quote = QuoteRequest(**input.model_dump(exclude={"website", "elapsed"}))
     # Anti-spam : honeypot + temps de remplissage minimum → succès silencieux
-    if (input.website or "").strip() or (input.elapsed is not None and input.elapsed < 3):
+    if (input.website or "").strip() or input.elapsed is None or input.elapsed < 3:
         logger.warning(f"Spam bloqué (honeypot/temps) ip={_client_ip(request)}")
         return quote
     # Anti-spam : limite de fréquence par IP (3 demandes / 10 min)
@@ -333,10 +339,11 @@ async def create_quote(input: QuoteRequestCreate, request: Request):
     if recent >= 3:
         raise HTTPException(status_code=429, detail="Trop de demandes envoyées. Réessayez dans quelques minutes.")
     await db.quote_rate.insert_one({"ip": ip, "ts": datetime.now(timezone.utc)})
-    await db.quote_requests.insert_one(quote.model_dump())
     subject = f"Nouvelle demande de devis — {quote.prenom} {quote.nom}"
-    await send_email(to=OWNER_EMAIL, subject=subject, html=_quote_email_html(quote),
-                     reply_to=str(quote.email))
+    email_id = await send_email(to=OWNER_EMAIL, subject=subject, html=_quote_email_html(quote),
+                                reply_to=str(quote.email))
+    quote.email_envoye = email_id is not None
+    await db.quote_requests.insert_one(quote.model_dump())
     return quote
 
 
@@ -346,12 +353,22 @@ async def list_quotes(user: dict = Depends(get_current_admin)):
     return quotes
 
 
+@api_router.patch("/quote/{quote_id}")
+async def update_quote_status(quote_id: str, input: QuoteStatusUpdate,
+                              user: dict = Depends(get_current_admin)):
+    res = await db.quote_requests.update_one({"id": quote_id}, {"$set": {"traite": input.traite}})
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Demande introuvable")
+    return {"ok": True, "traite": input.traite}
+
+
 app.include_router(api_router)
 
+_cors_origins = os.environ.get('CORS_ORIGINS', '*').split(',')
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_credentials=_cors_origins != ['*'],
+    allow_origins=_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

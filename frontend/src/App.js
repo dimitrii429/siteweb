@@ -3,9 +3,14 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import "@/App.css";
 import { Toaster } from "sonner";
 import Home from "@/pages/Home";
+import ServicesPage from "@/pages/ServicesPage";
+import RealisationsPage from "@/pages/RealisationsPage";
+import AProposPage from "@/pages/AProposPage";
+import ContactPage from "@/pages/ContactPage";
 import PolitiqueConfidentialite from "@/pages/PolitiqueConfidentialite";
 import MentionsLegales from "@/pages/MentionsLegales";
 import Admin from "@/pages/Admin";
+import NotFound from "@/pages/NotFound";
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -24,9 +29,14 @@ function App() {
         <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/realisations" element={<RealisationsPage />} />
+          <Route path="/a-propos" element={<AProposPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
           <Route path="/mentions-legales" element={<MentionsLegales />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </div>

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { toast } from "sonner";
-import { Loader2, LogOut, RefreshCw, Inbox, ArrowLeft, Lock, Mail, Phone, Briefcase, Wallet } from "lucide-react";
+import { Loader2, LogOut, RefreshCw, Inbox, ArrowLeft, Lock, Mail, Phone, Briefcase, Wallet, Check, Undo2 } from "lucide-react";
 import { Logo } from "@/components/nxr/Logo";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -72,12 +72,26 @@ const LoginForm = ({ onSuccess }) => {
   );
 };
 
-const QuoteCard = ({ q }) => (
-  <div data-testid="quote-card" className="bg-[#0D0D0F] border border-white/10 rounded-2xl p-6 hover:border-[#2563FF]/30 transition-colors">
+const QuoteCard = ({ q, onToggle }) => (
+  <div data-testid="quote-card"
+    className={`bg-[#0D0D0F] border rounded-2xl p-6 transition-colors ${
+      q.traite ? "border-white/5 opacity-70" : "border-white/10 hover:border-[#2563FF]/30"
+    }`}>
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <div className="font-display font-bold text-white">{q.prenom} {q.nom}</div>
-        {q.entreprise && <div className="text-sm text-[#8B8895]">{q.entreprise}</div>}
+      <div className="flex items-center gap-3">
+        <div>
+          <div className="font-display font-bold text-white">{q.prenom} {q.nom}</div>
+          {q.entreprise && <div className="text-sm text-[#8B8895]">{q.entreprise}</div>}
+        </div>
+        {q.traite ? (
+          <span data-testid="quote-badge-traite" className="text-[0.65rem] tracking-[0.15em] text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 rounded-full px-3 py-1">
+            TRAITÉ
+          </span>
+        ) : (
+          <span data-testid="quote-badge-nouveau" className="text-[0.65rem] tracking-[0.15em] text-[#2563FF] bg-[#2563FF]/10 border border-[#2563FF]/20 rounded-full px-3 py-1">
+            NOUVEAU
+          </span>
+        )}
       </div>
       <span className="text-xs text-[#8B8895] bg-white/5 rounded-full px-3 py-1">
         {new Date(q.created_at).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}
@@ -96,6 +110,24 @@ const QuoteCard = ({ q }) => (
     <p className="mt-4 text-sm text-white/80 leading-relaxed bg-[#050505] border border-white/5 rounded-xl px-4 py-3">
       {q.message}
     </p>
+    {q.email_envoye === false && (
+      <p data-testid="quote-email-warning" className="mt-3 text-xs text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-lg px-3 py-2">
+        ⚠ La notification email n'a pas pu être envoyée pour cette demande.
+      </p>
+    )}
+    <div className="mt-4 flex justify-end">
+      <button
+        onClick={() => onToggle(q)}
+        data-testid="quote-toggle-traite"
+        className={`inline-flex items-center gap-2 text-sm px-4 py-2 rounded-full border transition-colors ${
+          q.traite
+            ? "text-white/70 border-white/25 hover:text-white hover:border-white/50"
+            : "text-emerald-400 border-emerald-400/30 hover:bg-emerald-400/10"
+        }`}
+      >
+        {q.traite ? <><Undo2 size={15} /> Remettre en nouveau</> : <><Check size={15} /> Marquer comme traité</>}
+      </button>
+    </div>
   </div>
 );
 
@@ -128,6 +160,16 @@ export default function Admin() {
     setAuthed(false);
     setQuotes([]);
     toast.success("Déconnecté");
+  };
+
+  const toggleTraite = async (q) => {
+    try {
+      await axios.patch(`${API}/quote/${q.id}`, { traite: !q.traite }, { headers: authHeaders() });
+      setQuotes((prev) => prev.map((x) => (x.id === q.id ? { ...x, traite: !q.traite } : x)));
+      toast.success(!q.traite ? "Marquée comme traitée" : "Remise en nouveau");
+    } catch {
+      toast.error("Impossible de mettre à jour la demande");
+    }
   };
 
   if (authed === null) {
@@ -171,6 +213,9 @@ export default function Admin() {
             <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-white">Demandes de devis</h1>
             <p className="text-sm text-[#8B8895] mt-1" data-testid="quotes-count">
               {quotes.length} demande{quotes.length > 1 ? "s" : ""} reçue{quotes.length > 1 ? "s" : ""}
+              {quotes.some((q) => !q.traite) && (
+                <span className="text-[#2563FF]"> — {quotes.filter((q) => !q.traite).length} nouvelle{quotes.filter((q) => !q.traite).length > 1 ? "s" : ""}</span>
+              )}
             </p>
           </div>
         </div>
@@ -182,7 +227,7 @@ export default function Admin() {
           </div>
         ) : (
           <div className="space-y-4" data-testid="quotes-list">
-            {quotes.map((q) => <QuoteCard key={q.id} q={q} />)}
+            {quotes.map((q) => <QuoteCard key={q.id} q={q} onToggle={toggleTraite} />)}
           </div>
         )}
       </main>
