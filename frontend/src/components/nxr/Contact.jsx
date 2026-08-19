@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { ArrowRight, Zap, Loader2 } from "lucide-react";
@@ -32,6 +32,8 @@ const Field = ({ label, name, value, onChange, type = "text", required, placehol
 export const Contact = () => {
   const [form, setForm] = useState(empty);
   const [loading, setLoading] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const startTime = useRef(Date.now());
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -39,11 +41,16 @@ export const Contact = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post(`${API}/quote`, form);
+      const elapsed = (Date.now() - startTime.current) / 1000;
+      await axios.post(`${API}/quote`, { ...form, website: honeypot, elapsed });
       toast.success("Demande envoyée !", { description: "Merci, nous revenons vers vous rapidement." });
       setForm(empty);
+      startTime.current = Date.now();
     } catch (err) {
-      toast.error("Une erreur est survenue", { description: "Veuillez réessayer dans un instant." });
+      const detail = err.response?.data?.detail;
+      toast.error("Une erreur est survenue", {
+        description: typeof detail === "string" ? detail : "Veuillez réessayer dans un instant.",
+      });
     } finally {
       setLoading(false);
     }
@@ -75,6 +82,18 @@ export const Contact = () => {
 
         <Reveal delay={0.15}>
           <form onSubmit={onSubmit} data-testid="contact-form" className="space-y-4">
+            <div aria-hidden="true" className="absolute w-px h-px overflow-hidden opacity-0 pointer-events-none">
+              <label htmlFor="website-field">Ne pas remplir</label>
+              <input
+                id="website-field"
+                type="text"
+                name="website"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <Field label="Nom" name="nom" value={form.nom} onChange={onChange} required testid="field-nom" />
               <Field label="Prénom" name="prenom" value={form.prenom} onChange={onChange} required testid="field-prenom" />

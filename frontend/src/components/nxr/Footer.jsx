@@ -1,4 +1,5 @@
 import { Instagram, Linkedin } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
 import { SOCIALS } from "../../config";
 
@@ -71,8 +72,8 @@ export const Footer = () => (
         <div>
           <div className="text-xs tracking-[0.25em] text-white/80 mb-5">LÉGAL</div>
           <ul className="space-y-3">
-            <li><a href="#" data-testid="footer-mentions" className="text-sm text-[#8B8895] hover:text-[#2563FF] transition-colors">Mentions légales</a></li>
-            <li><a href="#" data-testid="footer-privacy" className="text-sm text-[#8B8895] hover:text-[#2563FF] transition-colors">Politique de confidentialité</a></li>
+            <li><Link to="/mentions-legales" data-testid="footer-mentions" className="text-sm text-[#8B8895] hover:text-[#2563FF] transition-colors">Mentions légales</Link></li>
+            <li><Link to="/politique-confidentialite" data-testid="footer-privacy" className="text-sm text-[#8B8895] hover:text-[#2563FF] transition-colors">Politique de confidentialité</Link></li>
           </ul>
         </div>
       </div>

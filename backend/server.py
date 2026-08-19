@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -7,6 +7,8 @@ import re
 import ipaddress
 import logging
 import httpx
+import jwt
+import bcrypt
 from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlparse
@@ -148,7 +150,7 @@ class StatusCheckCreate(BaseModel):
     client_name: str
 
 
-class QuoteRequestCreate(BaseModel):
+class QuoteFields(BaseModel):
     nom: str
     prenom: str
     entreprise: Optional[str] = ""
@@ -160,10 +162,106 @@ class QuoteRequestCreate(BaseModel):
     message: str
 
 
-class QuoteRequest(QuoteRequestCreate):
+class QuoteRequestCreate(QuoteFields):
+    website: Optional[str] = ""
+    elapsed: Optional[float] = None
+
+
+class QuoteRequest(QuoteFields):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class LoginInput(BaseModel):
+    email: EmailStr
+    password: str
+
+
+# ---------------------------------------------------------------------------
+# Auth (admin only)
+# ---------------------------------------------------------------------------
+JWT_SECRET = os.environ["JWT_SECRET"]
+JWT_ALGORITHM = "HS256"
+from datetime import timedelta
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+
+
+def create_access_token(user_id: str, email: str) -> str:
+    payload = {"sub": user_id, "email": email,
+               "exp": datetime.now(timezone.utc) + timedelta(hours=12), "type": "access"}
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+async def get_current_admin(request: Request) -> dict:
+    token = request.cookies.get("access_token")
+    if not token:
+        auth_header = request.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+    if not token:
+        raise HTTPException(status_code=401, detail="Non authentifié")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "access":
+            raise HTTPException(status_code=401, detail="Token invalide")
+        user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Utilisateur introuvable")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Session expirée")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token invalide")
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+@api_router.post("/auth/login")
+async def login(input: LoginInput, request: Request, response: Response):
+    ip = _client_ip(request)
+    attempt = await db.login_attempts.find_one({"identifier": ip})
+    now = datetime.now(timezone.utc)
+    if attempt and attempt.get("locked_until") and datetime.fromisoformat(attempt["locked_until"]) > now:
+        raise HTTPException(status_code=429, detail="Trop de tentatives. Réessayez dans 15 minutes.")
+    email = input.email.lower()
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(input.password, user["password_hash"]):
+        fails = (attempt.get("fails", 0) if attempt else 0) + 1
+        update = {"$set": {"identifier": ip, "fails": fails, "updated_at": now.isoformat()}}
+        if fails >= 5:
+            update["$set"]["locked_until"] = (now + timedelta(minutes=15)).isoformat()
+            update["$set"]["fails"] = 0
+        await db.login_attempts.update_one({"identifier": ip}, update, upsert=True)
+        raise HTTPException(status_code=401, detail="Email ou mot de passe incorrect")
+    await db.login_attempts.delete_one({"identifier": ip})
+    token = create_access_token(user["id"], user["email"])
+    response.set_cookie(key="access_token", value=token, httponly=True, secure=True,
+                        samesite="lax", max_age=43200, path="/")
+    return {"token": token, "email": user["email"], "name": user.get("name", "Admin")}
+
+
+@api_router.get("/auth/me")
+async def me(user: dict = Depends(get_current_admin)):
+    return user
+
+
+@api_router.post("/auth/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token", path="/")
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------------------
@@ -222,8 +320,19 @@ def _quote_email_html(q: QuoteRequest) -> str:
 
 
 @api_router.post("/quote", response_model=QuoteRequest)
-async def create_quote(input: QuoteRequestCreate):
-    quote = QuoteRequest(**input.model_dump())
+async def create_quote(input: QuoteRequestCreate, request: Request):
+    quote = QuoteRequest(**input.model_dump(exclude={"website", "elapsed"}))
+    # Anti-spam : honeypot + temps de remplissage minimum → succès silencieux
+    if (input.website or "").strip() or (input.elapsed is not None and input.elapsed < 3):
+        logger.warning(f"Spam bloqué (honeypot/temps) ip={_client_ip(request)}")
+        return quote
+    # Anti-spam : limite de fréquence par IP (3 demandes / 10 min)
+    ip = _client_ip(request)
+    window_start = datetime.now(timezone.utc) - timedelta(minutes=10)
+    recent = await db.quote_rate.count_documents({"ip": ip, "ts": {"$gte": window_start}})
+    if recent >= 3:
+        raise HTTPException(status_code=429, detail="Trop de demandes envoyées. Réessayez dans quelques minutes.")
+    await db.quote_rate.insert_one({"ip": ip, "ts": datetime.now(timezone.utc)})
     await db.quote_requests.insert_one(quote.model_dump())
     subject = f"Nouvelle demande de devis — {quote.prenom} {quote.nom}"
     await send_email(to=OWNER_EMAIL, subject=subject, html=_quote_email_html(quote),
@@ -232,7 +341,7 @@ async def create_quote(input: QuoteRequestCreate):
 
 
 @api_router.get("/quote", response_model=List[QuoteRequest])
-async def list_quotes():
+async def list_quotes(user: dict = Depends(get_current_admin)):
     quotes = await db.quote_requests.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
     return quotes
 
@@ -249,6 +358,26 @@ app.add_middleware(
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+
+@app.on_event("startup")
+async def seed_and_index():
+    admin_email = os.environ["ADMIN_EMAIL"].lower()
+    admin_password = os.environ["ADMIN_PASSWORD"]
+    existing = await db.users.find_one({"email": admin_email})
+    if existing is None:
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()), "email": admin_email,
+            "password_hash": hash_password(admin_password),
+            "name": "Admin", "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+    elif not verify_password(admin_password, existing["password_hash"]):
+        await db.users.update_one({"email": admin_email},
+                                  {"$set": {"password_hash": hash_password(admin_password)}})
+    await db.users.create_index("email", unique=True)
+    await db.login_attempts.create_index("identifier")
+    await db.quote_rate.create_index("ts", expireAfterSeconds=3600)
 
 
 @app.on_event("shutdown")
