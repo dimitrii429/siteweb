@@ -7,6 +7,7 @@ import ServicesPage from "@/pages/ServicesPage";
 import RealisationsPage from "@/pages/RealisationsPage";
 import AProposPage from "@/pages/AProposPage";
 import ContactPage from "@/pages/ContactPage";
+import TarifsPage from "@/pages/TarifsPage";
 import PolitiqueConfidentialite from "@/pages/PolitiqueConfidentialite";
 import MentionsLegales from "@/pages/MentionsLegales";
 import Admin from "@/pages/Admin";
@@ -31,6 +32,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/realisations" element={<RealisationsPage />} />
+          <Route path="/tarifs" element={<TarifsPage />} />
           <Route path="/a-propos" element={<AProposPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />

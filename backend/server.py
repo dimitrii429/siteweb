@@ -325,6 +325,29 @@ def _quote_email_html(q: QuoteRequest) -> str:
     )
 
 
+def _confirmation_email_html(q: QuoteRequest) -> str:
+    return (
+        f'<table role="presentation" width="100%" style="background:#050505;padding:24px;'
+        f'font-family:Arial,Helvetica,sans-serif;"><tr><td>'
+        f'<p style="color:#2563FF;font-size:12px;letter-spacing:2px;margin:0 0 4px;">NXR STUDIO</p>'
+        f'<h2 style="color:#ffffff;margin:0 0 16px;">Votre demande a bien été reçue ✔</h2>'
+        f'<p style="color:#ffffff;font-size:14px;line-height:1.7;">Bonjour {escape(q.prenom)},</p>'
+        f'<p style="color:#ffffff;font-size:14px;line-height:1.7;">Merci pour votre confiance. '
+        f'Votre projet a bien été pris en compte par NXR Studio. '
+        f'Nous étudions votre demande et nous vous recontacterons prochainement pour en discuter ensemble.</p>'
+        f'<table role="presentation" width="100%" style="background:#0D0D0F;border-radius:12px;margin:16px 0;">'
+        f'<tr><td style="padding:12px 16px;color:#8B8895;font-size:13px;">Récapitulatif de votre message</td></tr>'
+        f'<tr><td style="padding:0 16px 12px;color:#ffffff;font-size:14px;line-height:1.6;">{escape(q.message)}</td></tr>'
+        f'</table>'
+        f'<p style="color:#ffffff;font-size:14px;line-height:1.7;">À très bientôt,<br/>'
+        f'<strong>NXR Studio</strong><br/>'
+        f'<span style="color:#8B8895;font-size:13px;">Web • Design • Performance</span></p>'
+        f'<p style="font-size:12px;color:#8B8895;margin-top:24px;">Email automatique de confirmation. '
+        f'Nous ne demandons jamais de mot de passe ni de coordonnées bancaires par email.</p>'
+        f'</td></tr></table>'
+    )
+
+
 @api_router.post("/quote", response_model=QuoteRequest)
 async def create_quote(input: QuoteRequestCreate, request: Request):
     quote = QuoteRequest(**input.model_dump(exclude={"website", "elapsed"}))
@@ -343,6 +366,9 @@ async def create_quote(input: QuoteRequestCreate, request: Request):
     email_id = await send_email(to=OWNER_EMAIL, subject=subject, html=_quote_email_html(quote),
                                 reply_to=str(quote.email))
     quote.email_envoye = email_id is not None
+    await send_email(to=str(quote.email),
+                     subject="Votre demande a bien été reçue — NXR Studio",
+                     html=_confirmation_email_html(quote), reply_to=OWNER_EMAIL)
     await db.quote_requests.insert_one(quote.model_dump())
     return quote
 

@@ -40,6 +40,10 @@ French agency — dark theme, electric blue accents, elegant motion, no fake soc
   new-count, email-failure warning badge (email_envoye flag stored per quote).
 - Anti-spam hardened: missing `elapsed` now treated as spam; honeypot; 3/10min/IP.
 - CORS: credentials disabled when CORS_ORIGINS='*' (same-origin app, Bearer auth).
+- Prices: dedicated `/tarifs` page (299€/499€/sur devis) in header+footer nav;
+  Pricing removed from /services to avoid duplication.
+- Client confirmation email sent automatically on quote submission (project bien
+  pris en compte, recontact prochainement), reply-to = owner email.
 - Testing: iteration_2 — backend 18/18 pytest, frontend all flows pass.
 
 ## Backlog / remaining
